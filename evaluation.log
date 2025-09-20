@@ -1,0 +1,87 @@
+2025-09-20 16:43:36,539 - INFO - Initialized evaluation pipeline
+2025-09-20 16:43:36,540 - INFO - Samples directory: samples
+2025-09-20 16:43:36,540 - INFO - Output directory: results
+Starting evaluation...
+Samples directory: samples
+Output directory: results
+Max images per book: 1
+Using all available techniques
+ 1 images from Book 2
+2025-09-20 16:43:36,544 - INFO - Selected 1 images from Book 3 & 7
+2025-09-20 16:43:36,544 - INFO - Selected 1 images from Book 4
+2025-09-20 16:43:36,544 - INFO - Selected 1 images from Book 5
+2025-09-20 16:43:36,545 - INFO - Selected 1 images from Book 6
+2025-09-20 16:43:36,545 - INFO - Selected 1 images from Book 8
+2025-09-20 16:43:36,545 - INFO - Testing 15 techniques on 7 images
+Processing images:   1%|▏                             | 1/196 [00:11<37:23, 11.50s/it] 
+Evaluation interrupted by user.
+Processing images:   1%|▏                           | 1/196 [00:21<1:10:06, 21.57s/it] 
+PS C:\Users\louai\Desktop\Arabic_OCR_Research> python run_evaluation.py --quick-test  
+2025-09-20 16:45:48,294 - INFO - Initialized evaluation pipeline
+2025-09-20 16:45:48,294 - INFO - Samples directory: samples
+2025-09-20 16:45:48,294 - INFO - Output directory: results
+Running quick test with limited techniques and images...
+Starting evaluation...
+Samples directory: samples
+Output directory: results
+Max images per book: 2
+Selected techniques: original, bilateral_filter, clahe, otsu_threshold
+2025-09-20 16:45:48,295 - INFO - Starting comprehensive evaluation...
+2025-09-20 16:45:48,296 - INFO - Discovered 38 image files
+2025-09-20 16:45:48,296 - INFO - Selected 2 images from Book 1
+2025-09-20 16:45:48,298 - INFO - Selected 2 images from Book 2
+2025-09-20 16:45:48,298 - INFO - Selected 2 images from Book 3 & 7
+2025-09-20 16:45:48,298 - INFO - Selected 2 images from Book 4
+2025-09-20 16:45:48,298 - INFO - Selected 2 images from Book 5
+2025-09-20 16:45:48,298 - INFO - Selected 2 images from Book 6
+2025-09-20 16:45:48,298 - INFO - Selected 2 images from Book 8
+2025-09-20 16:45:48,298 - INFO - Testing 4 techniques on 14 images
+Processing images: 100%|████████████████████████████| 154/154 [23:26<00:00,  9.13s/it]
+2025-09-20 17:09:14,826 - INFO - Completed evaluation. Processed 154 combinations      
+2025-09-20 17:09:14,948 - INFO - Saved detailed results to results\detailed_results_20250920_170914.csv
+2025-09-20 17:09:14,973 - INFO - Saved detailed results to results\detailed_results_20250920_170914.json
+2025-09-20 17:09:15,158 - INFO - Saved summary statistics to results\summary_stats_20250920_170915.json
+2025-09-20 17:09:18,404 - INFO - Saved improvement heatmap to results\improvement_heatmap_20250920_170917.png
+2025-09-20 17:09:19,232 - INFO - Saved brisque boxplot to results\brisque_improvement_boxplot_20250920_170918.png
+2025-09-20 17:09:19,961 - INFO - Saved laplacian_var boxplot to results\laplacian_var_improvement_boxplot_20250920_170919.png
+2025-09-20 17:09:20,682 - INFO - Saved contrast boxplot to results\contrast_improvement_boxplot_20250920_170920.png
+2025-09-20 17:09:21,393 - INFO - Saved entropy boxplot to results\entropy_improvement_boxplot_20250920_170920.png
+2025-09-20 17:09:22,073 - INFO - Saved technique ranking to results\technique_ranking_20250920_170921.png
+
+================================================================================       
+ARABIC HANDWRITTEN TEXT PREPROCESSING EVALUATION REPORT
+================================================================================       
+
+Evaluation Date: 2025-09-20T17:09:15.154907
+Total Combinations Tested: 154
+Unique Techniques: 4
+Unique Images: 14
+
+TECHNIQUE PERFORMANCE SUMMARY
+--------------------------------------------------------------------------------       
+Rank  Technique                 Overall Score   Processed Images
+--------------------------------------------------------------------------------       
+1     original                      0.0000             14
+2     bilateral_filter             -1.5518             42
+3     clahe                      -358.4792             42
+4     otsu_threshold            -1751.7384             56
+
+BEST IMPROVEMENTS BY METRIC
+--------------------------------------------------------------------------------       
+Metric               Best Technique            Mean Improvement
+--------------------------------------------------------------------------------       
+brisque              otsu_threshold               65.2613
+niqe                 otsu_threshold                4.8359
+piqe                 otsu_threshold               74.7395
+laplacian_var        original                      0.0000
+gradient_var         original                      0.0000
+entropy              clahe                         0.0691
+contrast             otsu_threshold                0.0106
+snr                  otsu_threshold                1.2621
+edge_density         clahe                         0.0085
+lbp_uniformity       otsu_threshold                0.0317
+
+================================================================================
+
+Evaluation completed successfully!
+Results saved to: results
