@@ -1,0 +1,1098 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+
+% ---------- Packages ----------
+\usepackage[english]{babel}
+\usepackage[letterpaper, top=2cm, bottom=2cm, left=3cm, right=3cm, marginparwidth=1.75cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{authblk}
+\usepackage{graphicx}
+\usepackage{subcaption}
+
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{array}
+\newcommand{\img}[1]{\includegraphics[width=0.17\linewidth]{#1}}
+
+
+\usepackage{arabtex}
+\usepackage{utf8}
+\setcode{utf8}
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+\usepackage{subcaption}
+
+
+\usepackage{graphicx}
+\usepackage{siunitx}
+\sisetup{output-exponent-marker=\ensuremath{\mathrm{e}}}
+
+
+% ---------- Formatting ----------
+\setstretch{1.2}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{1em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{1em}{}
+
+% ---------- Title & Authors ----------
+\title{\textbf{Khazain Al-Hikma: A Cursive Arabic Handwriting Corpus from Islamic Heritage}}
+
+\author{
+Louai Zahran, Maram Attia, Amina Selim, Marwan Torki, Safiullah Faizullah
+}
+
+\date{} % No date
+
+% ---------- Document ----------
+\begin{document}
+
+\maketitle
+
+% ---------- Abstract ----------
+\begin{abstract}
+The advancement of Optical Character Recognition (OCR) for handwritten Arabic manuscripts is significantly hampered by a lack of specialized datasets. To address this critical gap, this work introduces the Khazain Al-Hikma dataset, a publicly available collection of 20 historical Arabic manuscripts comprising 2{,216 pages of paired high-resolution images and their corresponding transcriptions, totalling 38,399 segmented lines and 414{,067 transcribed words. Sourced from the Central Library of the Islamic University of Madinah, the dataset encompasses a diverse range of writing styles---including Naskh, Ruq\textsuperscript{'}ah, and Muhaqqaq scripts---and document conditions, spanning manuscripts dated from 979 to 1731\,CE. This resource provides researchers with a vital tool for training, evaluating, and benchmarking OCR models on complex handwritten Arabic text. We describe the dataset features, annotation methodology, and baseline OCR experiments.
+\end{abstract}
+
+
+% ---------- Sections ----------
+\section{Introduction}
+The Arabic language is spoken by more than 420 million people worldwide \cite{hakem2022arabic} , and a huge amount of knowledge across scientific, medical, and religious disciplines is preserved in historical Arabic manuscripts. Making these documents digitally accessible through Optical Character Recognition (OCR) is a critical task for researchers and institutions of cultural heritage. However, the development of OCR for historical handwritten Arabic faces unique challenges due to the cursive nature of the script, the varying shape of the letters based on position, and the scarcity of large-scale public annotated datasets \cite{faizullah2023survey}.
+
+Several useful datasets are available, but most target specific research areas.For instance RASM \cite{clausner2018rasm} and RASAM \cite{vidalgorene2021rasam} have advanced the field by providing annotated historical manuscripts, with a particular focus on scientific texts or regional script styles like the Maghrebi script. Muharaf \cite{saeed2024muharaf} dataset provides over 1,600 transcribed page images from diverse document types like personal letters, diaries, and legal records.Despite these advances, a notable gap persists for datasets containing complete transcriptions that span a wide range of historical eras. Such resources are essential for training models on document-level context and capturing the evolution of calligraphic styles over centuries, as illustrated in Figure.\,\ref{fig:books}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=5cm]{book1.png}
+    \includegraphics[height=5cm]{book3_7-sub5.png}
+    \includegraphics[height=5cm]{book3_7-sub15.png}
+    \includegraphics[height=5cm]{book5-sub3.png}
+    \caption{Examples of historical Arabic manuscript pages from the dataset, showing variations in handwriting style, ink quality, and page layout across different books.}
+    \label{fig:books}
+\end{figure}
+
+% \begin{figure}[htbp]
+%     \centering
+    
+%     \begin{subfigure}{0.25\textwidth}
+%         \centering
+%         \includegraphics[height=5cm]{book1.png}
+%         \caption{Rafʿ al-Niqāb ʿan Kitāb al-Shihāb}
+%         \label{fig:a}
+%     \end{subfigure}
+%     \begin{subfigure}{0.2\textwidth}
+%         \centering
+%         \includegraphics[height=5cm]{book3_7-sub5.png}
+%         \caption{(b)}
+%         \label{fig:b}
+%     \end{subfigure}
+%     \begin{subfigure}{0.2\textwidth}
+%         \centering
+%         \includegraphics[height=5cm]{book3_7-sub15.png}
+%         \caption{(c)}
+%         \label{fig:c}
+%     \end{subfigure}
+%     \begin{subfigure}{0.2\textwidth}
+%         \centering
+%         \includegraphics[height=5cm]{book5-sub3.png}
+%         \caption{(d)}
+%         \label{fig:d}
+%     \end{subfigure}
+
+%     \caption{Examples of historical Arabic manuscript pages from the dataset, showing variations in handwriting style, ink quality, and page layout across different books.}
+%     \label{fig:books}
+% \end{figure}
+
+
+To address this need, this work introduces a comprehensive, publicly available dataset of Arabic manuscripts. This dataset is a direct extension of the data collection efforts initiated by Najam and Faizullah (2024) \cite{najam2024scarce}. In their work, they introduced a dataset of eight historical manuscript books, providing expert transcriptions for a subset of forty pages to highlight the need for such resources. Our work expands upon their foundational collection by providing complete, image-level transcriptions for 20 of the books they gathered.Such datasets enable the training and benchmarking of different deep learning approaches, including CNNs \cite{alalawi2023cnn}, LSTMs \cite{mars2023degan}, and Transformer architectures \cite{mortadi2023alnasikh}.
+
+The dataset consists of 20 distinct historical books, with origins dating from 979 to 1731 CE, representing a broad span of historical eras and writing styles. In total, the collection includes 2,216 pages, each with a corresponding image-level transcription. The corpus comprises 38,399 lines and a total of 414,067 words. The potential reuse value of this dataset is significant, as it provides a large and varied resource for training, validating, and benchmarking machine learning models specifically designed for the challenges of handwritten Arabic OCR. 
+The main contributions of this work are: (i) a large-scale, publicly available annotated corpus of 20 historical Arabic manuscripts covering eight centuries of calligraphic practice; (ii) a dual annotation layer providing both page-level and automatically derived line-level ground truth; (iii) an explicit marker scheme for illegible words enabling degradation-aware model training; and (iv) baseline OCR experiments using both a fine-tuned line-level model and a state-of-the-art vision-language model, establishing benchmark results for future comparison.
+
+\section{Related Work and Existing Datasets}
+Publicly available datasets for Arabic handwritten text are relatively limited compared to those developed for Latin-based languages. Existing resources differ in scale, annotation detail, and target applications, with many designed for specific tasks such as writer identification or character analysis, which restricts their broader use in HTR research. Among the most commonly referenced offline handwritten datasets with text ground truth are KHATT, RASM, RASAM, and Muharraf, each offering varying levels of annotation and layout complexity.
+As shown in Table \ref{tab:dataset_comparison}, The proposed dataset has the largest number of line images as compared to available Arabic manuscripts datasets.
+
+\subsection{Handwritten Arabic Text Datasets}
+
+
+\begin{itemize}
+    \item Muharaf dataset consists of a diverse set of images, ranging from individual personal letters, poems, and dialogues to legal consensus records, correspondences, and church records. 
+    
+    \item  RASAM is scanned original historic manuscripts that has three types of manuscripts from the 10th century. They are scanned pages of books, which were written in the “Meghrebi script” also known as the “Round script”.
+    \item  RASM is scanned original historic manuscripts that has 4 different types of manuscripts of scientific writings from the 8th century to the 19th century.
+    \item KHATT dataset is scribed datasets, where writers were given
+    text to write under controlled experimental conditions.
+    
+    \item \textbf{IFN/ENIT}~\cite{pechwitz2002ifnenit} is one of the earliest large-scale Arabic handwriting datasets, comprising more than 26{,}000 handwritten word images corresponding to Tunisian city names. While it was instrumental in early Arabic HTR research, its restricted vocabulary and word-level annotations limit its applicability to full-page OCR tasks.
+
+    \item \textbf{AHTID/MW}~\cite{al2012ahtidmw} is a multi-writer Arabic handwriting database designed for writer identification and verification tasks. It contains samples from 100 writers and offers a rich basis for studying scribal variation, though it lacks full-text transcriptions needed for OCR training.
+     
+\end{itemize}
+ 
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\hline
+\textbf{Dataset} & \textbf{Page Count} & \textbf{Line Count} & \textbf{Word Count} \\
+\hline
+IFN/ENIT~\cite{pechwitz2002ifnenit}   & ---  & ---   & 26{,}459 \\
+AHTID/MW~\cite{al2012ahtidmw} & ---  & 3,710   & 22,896 \\
+RASAM~\cite{vidalgorene2021rasam}              & 300   & 7,540 & ---  \\
+RASM~\cite{clausner2018rasm}                & 120   & 2,613 & --- \\
+KHATT~\cite{mahmoud2012khatt}              & 4,000 & 13,435 & ---\\
+Muharaf~\cite{saeed2024muharaf}            & 1,644 & 36,311 & --- \\
+\hline
+Proposed dataset             & 2216   & 38399 & 414067\\
+\hline
+\end{tabular}
+\caption{Comparison of datasets based on page, line and word counts.}
+\label{tab:dataset_comparison}
+\end{table}
+
+\subsection{OCR Models for Historical Arabic Text}
+
+Beyond datasets, several recognition systems and model architectures have been proposed to address the challenges of historical Arabic OCR. Early approaches relied on Hidden Markov Models (HMMs) combined with handcrafted features to decode sequential cursive scripts~\cite{eltay2020exploring}. With the advent of deep learning, CNN-based feature extractors coupled with recurrent decoders (CRNN) became the dominant paradigm for line-level recognition~\cite{shi2016crnn}.
+
+More recently, sequence-to-sequence Transformer architectures have demonstrated substantial gains on Arabic HTR benchmarks. HATFormer~\cite{chan2024hatformer} adapts the encoder--decoder Transformer specifically for historical Arabic text recognition, achieving state-of-the-art character error rates on the Muharaf dataset. Vision-language models such as Qwen2.5-VL~\cite{bai2025qwen} have further pushed the frontier by enabling page-level transcription without explicit line segmentation, leveraging large-scale pretraining on both text and visual data.
+
+Segmentation-free approaches, which treat an entire page image as a single input, are gaining traction as an alternative to the traditional pipeline of line detection followed by line-level OCR. Tools such as Kraken~\cite{kraken2019software} implement baseline-based layout analysis (BLLA) that is robust to the irregular spacing and curved baselines frequently encountered in historical Arabic manuscripts~\cite{kiessling2024ocr}.
+
+
+\subsection{Challenges Specific to Historical Arabic Manuscripts}
+
+Historical Arabic manuscripts pose a distinct set of challenges that separate them from modern printed or even contemporary handwritten Arabic text. First, the absence of short vowel markers (diacritics) in many classical texts introduces substantial lexical ambiguity that statistical language models must resolve~\cite{faizullah2023survey}. Second, the wide variety of calligraphic traditions---Naskh, Ruq\textsuperscript{'}ah, Muhaqqaq, Thuluth, Diwani, and others---each with their own letter-shape conventions, means that models trained on one script type often fail to generalize to another~\cite{mahmoud2012khatt}. Third, the physical degradation of manuscripts through ink fading, water damage, worm holes, and bleed-through creates severe noise patterns that differ fundamentally from the clean backgrounds assumed by most benchmark datasets~\cite{clausner2018rasm}. Finally, the scarcity of large, publicly available annotated corpora remains the principal bottleneck for training and fairly evaluating deep learning models~\cite{najam2024scarce}, a gap that the present dataset directly addresses.
+
+
+\section{Dataset Overview}
+\subsection{Data Acquisition}
+The source material for this dataset consists of 20 historical Arabic manuscripts from the collection of the Central Library of the Islamic University of Madinah. This work is an extension of the data collection efforts initiated by Najam and Faizullah (2024) \cite{najam2024scarce}, who first gathered these manuscripts. The selection represents a wide chronological range (979 to 1731 CE) as shown in Figure.\,\ref{fig:eras}. and encompasses a significant diversity of calligraphic styles, scripts, and physical conditions, making it a representative sample of historical Arabic written heritage. 
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=16cm]{eras.png}
+    \caption{Timeline of Arabic manuscript books positioned by approximate year. Shaded regions denote historical eras.}
+    \label{fig:eras}
+\end{figure}
+
+
+
+% \subsection{Dataset Composition}
+% The final annotated dataset is composed of 2,216 pages sourced from the 20 manuscripts. This collection yields a substantial corpus totaling 38,399 lines and 414,067 words. The use of the asterisk marker for unclear words resulted in a total of 2,629 such instances, providing valuable data on the types of degradation present in the source material. The known dates of the source manuscripts include 979, 1176, 1198, 1309, 1348, 1450, 1497, 1505, 1566, 1622, and 1731 CE, underscoring the rich historical and paleographic diversity of the dataset.
+
+\subsection{Dataset Composition}
+
+The final annotated dataset is a large-scale corpus of 2,216 pages sourced from 20 historical Arabic manuscripts, with authorship dates spanning from 979 CE to 1731 CE. The entire collection was manually annotated, resulting in 38,399 segmented lines and 414,067 transcribed words. To ensure accuracy, 2,629 words that were missing or illegible due to manuscript degradation were also explicitly marked.
+
+The dataset was curated to include significant diversity, ensuring it serves as a challenging benchmark. It features several major Arabic scripts, including the clear and rounded Naskh, the compact and angular Ruq\textsuperscript{'}ah, and the monumental Muhaqqaq. Furthermore, the manuscripts exhibit a wide range of physical conditions, adding a layer of real-world complexity that automated systems must overcome.
+
+Table ~\ref{tab:dataset_stats} summarizes the major characteristics of each manuscript, detailing its authorship year (when available), script style, and the scale of annotations. This heterogeneity in style, quality, and condition makes the dataset a robust and challenging benchmark for any automated document analysis system.
+
+
+\begin{table}[h!]
+\centering
+\caption{Statistics of the 20 annotated manuscripts in the dataset.}
+\label{tab:dataset_stats}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Manuscript} & \textbf{Authorship Year} & \textbf{Script} & \textbf{Pages} & \textbf{Lines} & \textbf{Annotated Words} & \textbf{Missing Words} \\
+\hline
+MS\_01 & 1622 & Naskh     & 404 & 5244 & 39842 & 490 \\
+\hline
+MS\_02 & 1505 & Naskh     & 26  & 505  & 5994  & 44 \\
+\hline
+MS\_03 & 1309 & Naskh     & 14  & 225  & 2503  & 1 \\
+\hline
+MS\_04 & 1630   & Ruq\textsuperscript{'}ah    & 18  & 227  & 1686  & 5 \\
+\hline
+MS\_05 & 1505   & Naskh     & 126 & 3007 & 40291 & 890 \\
+\hline
+MS\_06 & 1566   & Muhaqqaq & 42  & 816  & 12169 & 98 \\
+\hline
+MS\_07 & 1566 & Naskh     & 30  & 568  & 7066  & 0 \\
+\hline
+MS\_08 & 1505 & Naskh     & 40  & 554  & 3726  & 0 \\
+\hline
+MS\_09 & 979  & Ruq\textsuperscript{'}ah    & 172 & 1864 & 12388 & 2 \\
+\hline
+MS\_10 & 1401   & Naskh     & 36  & 778  & 10792 & 50 \\
+\hline
+MS\_11 & 1505 & Ruq\textsuperscript{'}ah    & 54  & 1264 & 15269 & 1 \\
+\hline
+MS\_12 & 1176 & Naskh     & 152 & 1627 & 10365 & 0 \\
+\hline
+MS\_13 & 1497 & Ruq\textsuperscript{'}ah    & 22  & 306  & 3321  & 18 \\
+\hline
+MS\_14 & 1348 & Naskh     & 40  & 631  & 7590  & 31 \\
+\hline
+MS\_15 & 1565   & Naskh     & 212 & 4223 & 48035 & 121 \\
+\hline
+MS\_16 & --   & Naskh     & 174 & 3961 & 54771 & 447 \\
+\hline
+MS\_17 & 1198 & Ruq\textsuperscript{'}ah    & 26  & 442  & 4928  & 22 \\
+\hline
+MS\_18 & 1731 & Naskh     & 22  & 274  & 3057  & 0 \\
+\hline
+MS\_19 & --   & Ruq\textsuperscript{'}ah    & 266 & 5493 & 39303 & 138 \\
+\hline
+MS\_20 & 1450 & Naskh     & 340 & 6390 & 90971 & 271 \\
+\hline
+\textbf{Total} & -- & -- & \textbf{2216} & \textbf{38399} & \textbf{414067} & \textbf{2629} \\
+\hline
+\end{tabular}}
+\end{table}
+
+
+
+
+
+\section{Characteristics of Arabic script in the dataset}
+
+\subsection{Script Types}
+The dataset exhibits substantial script and scribal variation, reflecting the heterogeneous nature of historical Arabic manuscripts. It includes pages written primarily in Naskh, Ruq\textsuperscript{'}ah, and Muhaqqaq scripts, with noticeable intra-script variability across the 20 books due to differences in scribal hands and writing conditions.
+Table ~\ref{tab:script_distribution} demonstrated the distribution of the dataset involving the different script types, showing that Naskh is the dominant script type but with intra-variabilities between the 13 different books.
+
+\subsection{Letter Shape Variability}
+
+\begin{table}[t]
+\centering
+\caption{Distribution of scripts across the dataset.}
+\label{tab:script_distribution}
+\begin{tabular}{lccc}
+\hline
+\textbf{Script} & \textbf{Naskh} & \textbf{Ruq\textsuperscript{'}ah} & \textbf{Muhaqqaq} \\
+\hline
+number of pages  & 1616  & 558  & 42  \\
+number of lines  & 27,987 & 9,596 & 816 \\
+number of words  & 325,003 & 76,895 & 12,169 \\
+Word  percentage (\%) & 78.5\% & 18.5\% & 3.0\% \\
+\hline
+\end{tabular}
+\end{table}
+
+
+To facilitate both human analysis and machine learning applications, we categorize letter shapes into machine-oriented morphological types and illustrate script- and position-specific realizations using visual examples. Table ~\ref{tab:letters_shapes} presents a comparative analysis of representative letter forms across scripts and word positions (initial, medial, and final). It also highlights recurring morphological patterns and repetitions within each script as well as consistent differences between scripts. This comparison reveals that certain letter shapes recur with high consistency within a script while exhibiting structurally distinct realizations across scripts, underscoring the challenge of unified character modeling and motivating script- and position-aware analysis for downstream tasks such as OCR and line segmentation.
+
+\begin{table*}[p]
+\centering
+\caption{Comparison of letter shapes across scripts and word positions. Each cell shows representative samples automatically extracted from the dataset.}
+\label{tab:letters_shapes}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{
+c c
+>{\centering\arraybackslash}m{0.18\linewidth}
+>{\centering\arraybackslash}m{0.18\linewidth}
+>{\centering\arraybackslash}m{0.18\linewidth}
+>{\centering\arraybackslash}m{0.18\linewidth}
+}
+\toprule
+\textbf{Letter} & \textbf{Position} & \textbf{Machine Shape} 
+& \textbf{Naskh} & \textbf{Ruq\textsuperscript{'}ah} & \textbf{Muhaqqaq} \\
+\midrule
+
+% ================= HA =================
+\multirow{3}{*}{\Large\RL{ه}}
+& Initial 
+& \includegraphics[width=0.025\textwidth]{machine_ha_init1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_ha_init1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_ha_init1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_ha_init1.png} \\
+
+& Medial 
+& \includegraphics[width=0.025\textwidth]{machine_ha_med1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_ha_med1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_ha_med1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_ha_med1.png} \\
+
+& Final 
+& \includegraphics[width=0.025\textwidth]{machine_ha_final1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_ha_final1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_ha_final1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_ha_final1.png} \\
+
+\midrule
+
+% ================= KAF =================
+\multirow{3}{*}{\Large \RL{ك}}
+& Initial
+& \includegraphics[width=0.025\textwidth]{machine_kaf_init1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_kaf_init1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_kaf_init1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_kaf_init1.png} \\
+
+& Medial
+& \includegraphics[width=0.025\textwidth]{machine_kaf_med1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_kaf_med1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_kaf_med1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_kaf_med1.png} \\
+
+& Final 
+& \includegraphics[width=0.025\textwidth]{machine_kaf_final1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_kaf_final1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_kaf_final1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_kaf_final1.png} \\
+
+\midrule
+
+% ================= AIN =================
+\multirow{3}{*}{\Large \RL{ع}}
+& Initial
+& \includegraphics[width=0.025\textwidth]{machine_ain_init1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_ain_init1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_ain_init1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_ain_init1.png} \\
+
+& Medial 
+& \includegraphics[width=0.025\textwidth]{machine_ain_med1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_ain_med1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_ain_med1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_ain_med1.png} \\
+
+& Final 
+& \includegraphics[width=0.025\textwidth]{machine_ain_final1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_ain_final1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_ain_final1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_ain_final1.png} \\
+
+\midrule
+
+% ================= MEEM =================
+\multirow{3}{*}{\Large \RL{م}}
+& Initial 
+& \includegraphics[width=0.025\textwidth]{machine_meem_init1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_meem_init1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_meem_init1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_meem_init1.png} \\
+
+& Medial 
+& \includegraphics[width=0.025\textwidth]{machine_meem_med1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_meem_med1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_meem_med1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_meem_med1.png} \\
+
+& Final 
+& \includegraphics[width=0.025\textwidth]{machine_meem_final1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_meem_final1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_meem_final1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_meem_final1.png} \\
+
+\midrule
+
+% ================= NOON =================
+\multirow{3}{*}{\Large \RL{ن}}
+& Initial 
+& \includegraphics[width=0.025\textwidth]{machine_noon_init1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_noon_init1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_noon_init1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_noon_init1.png} \\
+
+& Medial
+& \includegraphics[width=0.025\textwidth]{machine_noon_med1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_noon_med1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_noon_med1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_noon_med1.png} \\
+
+& Final
+& \includegraphics[width=0.025\textwidth]{machine_noon_final1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_noon_final1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_noon_final1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_noon_final1.png} \\
+
+\midrule
+
+% ================= SAD =================
+\multirow{3}{*}{\Large \RL{ص}}
+& Initial
+& \includegraphics[width=0.025\textwidth]{machine_sad_init1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_sad_init1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_sad_init1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_sad_init1.png} \\
+
+& Medial
+& \includegraphics[width=0.025\textwidth]{machine_sad_med1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_sad_med1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_sad_med1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_sad_med1.png} \\
+
+& Final
+& \includegraphics[width=0.025\textwidth]{machine_sad_final1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_sad_final1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_sad_final1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_sad_final1.png} \\
+
+\midrule
+
+% ================= SEN =================
+\multirow{3}{*}{\Large \RL{س}}
+& Initial
+& \includegraphics[width=0.025\textwidth]{machine_sen_init1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_sen_init1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_sen_init1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_sen_init1.png} \\
+
+& Medial
+& \includegraphics[width=0.025\textwidth]{machine_sen_med1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_sen_med1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_sen_med1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_sen_med1.png} \\
+
+& Final
+& \includegraphics[width=0.025\textwidth]{machine_sen_final1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_sen_final1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_sen_final1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_sen_final1.png} \\
+
+\midrule
+
+% ================= YA =================
+\multirow{3}{*}{\Large \RL{ي}}
+& Initial
+& \includegraphics[width=0.025\textwidth]{machine_ya_init1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_ya_init1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_ya_init1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_ya_init1.png} \\
+
+& Medial
+& \includegraphics[width=0.025\textwidth]{machine_ya_med1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_ya_med1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_ya_med1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_ya_med1.png} \\
+
+& Final
+& \includegraphics[width=0.025\textwidth]{machine_ya_final1.png}
+& \includegraphics[width=0.045\textwidth]{naskh_ya_final1.png}
+& \includegraphics[width=0.045\textwidth]{ruqaa_ya_final1.png}
+& \includegraphics[width=0.045\textwidth]{muhaqqaq_ya_final1.png} \\
+
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\section{Annotation Process}
+The transcription of the manuscripts was performed at the page level. Each high-quality TIFF image is paired with a corresponding UTF-8 encoded text file that contains its transcription.
+
+In addition to providing page-level annotations, the dataset incorporates an automatically derived line-level layer generated through machine-learning–based segmentation as in Figure.\,\ref{fig:annotation}. Although the original ground truth was defined at the page level, we employed a dedicated text-line segmentation pipeline to extract individual line images and subsequently mapped them to their corresponding page-level annotations. This procedure ensures consistent alignment between the automatically segmented lines and the authoritative page-level labels, thereby enabling both page-based and line-based analyses while preserving the integrity of the original annotation scheme.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.45\textwidth, height=3cm]{line_segmentation.png}
+    \includegraphics[width=0.45\textwidth, height=3cm]{Figures/annotation_sample.png}
+    \caption{Annotation at line-level.}
+    \label{fig:annotation}
+\end{figure}
+
+Before committing to the large-scale transcription of all 20 manuscripts, a pilot study was conducted to validate our annotation protocol and assess the quality and consistency of the transcription process. A representative sample of pages was chosen from each manuscript to test the annotator's accuracy. After a thorough review of this initial batch to ensure high-quality results, the full annotation process began. Following a successful quality review, the project proceeded to the complete transcription phase.
+
+A key challenge in annotating historical manuscripts is dealing with illegible text due to damage, fading, or complex calligraphy. In these cases,The annotators were instructed to insert a single asterisk (*) as a placeholder for any word or consecutive sequence of words that were unclear or impossible to decipher confidently.
+
+\section{Data Records}
+
+The dataset is organized using a hierarchical directory structure designed to clearly separate image data from their corresponding textual annotations. At the top level, the dataset contains \textbf{20 subdirectories}, each representing a distinct manuscript. These directories follow the naming convention:
+
+\begin{center}
+\texttt{MANUSCRIPT\_ID}
+\end{center}
+
+where \texttt{ID} is a unique integer from 1 to 20.
+
+Each manuscript directory contains two subfolders: \texttt{images} and \texttt{annotations}, described as follows:
+
+\begin{itemize}
+    \item \textbf{images subfolder:}  
+    This subfolder stores the digitized page images for the manuscript. All images are provided in the TIFF image format (\texttt{.tif}). Each file represents a \textbf{pair of pages} and is named using a unique identifier specific to that manuscript (e.g., \texttt{00000001.tif}). These identifiers ensure consistent mapping between image files and their associated annotations.
+
+    \item \textbf{annotations subfolder:}  
+    This subfolder contains the corresponding ground-truth text transcriptions. Each transcription is stored as a UTF-8 encoded plain text file (\texttt{.txt}). Since each image contains two page pairs—right and left—the annotation files follow the naming scheme:
+    \begin{center}
+    \texttt{IMAGE\_ID\_part\_01.txt} \quad and \quad \texttt{IMAGE\_ID\_part\_02.txt}
+    \end{center}
+    where \texttt{part\_01} corresponds to the \textbf{right page} and \texttt{part\_02} corresponds to the \textbf{left page} of the paired image. The prefix \texttt{IMAGE\_ID} matches the name of the associated TIFF file in the \texttt{images} subfolder (e.g., \texttt{00000001\_part\_01.txt}, \texttt{00000001\_part\_02.txt}).
+\end{itemize}
+
+
+
+
+
+
+\section{Experimental Setup and Evaluation}
+
+This section describes the experiments conducted to validate the quality of the proposed dataset and to evaluate its suitability for both line-level and page-level OCR tasks. The experiments consist of three main stages: (1) automatic line segmentation, (2) fine-tuning and evaluation of a line-level OCR model, and (3) inference using a page-level OCR model. A summary of the workflow is shown in Figure.\,\ref{fig:workflow}.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{workflow.png}
+    \caption{Summary of the workflow}
+    \label{fig:workflow}
+\end{figure}
+
+% ------------------------------------------------
+\subsection{Line Segmentation and Manual Refinement}
+
+\subsubsection{Automatic Line Segmentation}
+
+We applied automatic line segmentation using the Kraken framework \cite{kraken2019software,kiessling2024ocr}. The segmentation model is based on baseline detection and layout analysis (BLLA), which is suitable for historical Arabic manuscripts due to its robustness to curved baselines, dense diacritics, and page noise.
+
+Each manuscript page was converted to grayscale and binarized using Kraken’s adaptive binarization method. The binarized image was then processed by the BLLA model to detect text lines. The output consists of polygon-based boundaries and baselines for each detected line. For OCR training, these polygon regions were converted into rectangular bounding boxes and cropped from the original page image.
+
+The segmentation model was initialized from a pretrained Muharraf checkpoint and subsequently fine-tuned on a manually corrected subset of the dataset.
+
+\subsubsection{Manual Annotation and Refinement}
+
+Although the automatic segmentation produced strong results, minor errors remained, particularly in overlapping lines, marginal notes, and irregular spacing. To improve annotation quality, we created a manually refined subset using Label Studio \cite{labelstudio}.
+
+Automatically generated polygons were imported as pre-annotations. Annotators corrected boundaries, removed false positives, and ensured that only the main body text was included. Marginal notes, decorations, and non-text elements were excluded.
+
+This refined subset was used as ground truth data for fine-tuning the segmentation model.
+
+
+\textbf{Results.}  
+Segmentation performance is reported in Table~\ref{tab:full_results}. 
+Fine-tuning the Muharraf checkpoint improved the F1-score from [X] to [X], 
+demonstrating better boundary localization and baseline detection.
+
+
+
+% ------------------------------------------------
+\subsection{Line-Level OCR Experiment}
+
+\subsubsection{Data Preparation}
+
+The fine-tuned segmentation model was used to generate cropped line images. Each crop contains a single text line extracted from the manuscript page.
+
+The dataset was divided into training, validation, and test splits with a ratio of [X\% / X\% / X\%]. Ground truth transcriptions were splitted and mapped to line images.
+
+\subsubsection{Model and Training Setup}
+
+A line-level OCR model was trained using the cropped images and corresponding transcriptions. 
+
+
+% ------------------------------------------------
+\subsection{Page-Level OCR Experiment}
+
+\subsubsection{Model Description}
+
+For full-page OCR evaluation, we used a vision-language model based on Qwen 2.5-VL \cite{bai2025qwen}. This model processes the entire manuscript page and generates a complete Arabic transcription without explicit line segmentation. The model was initialized from pretrained weights [sherif1313/Arabic-handwritten-OCR-4bit-Qwen2.5-VL-3B-v3].
+
+\subsubsection{Inference Setup}
+
+Page images were resized while preserving visual quality. The model was prompted to extract the complete Arabic text without omission or summarization.
+
+Generation parameters included:
+
+\begin{itemize}
+    \item Maximum token length: [X]
+    \item Repetition penalty: [X]
+\end{itemize}
+
+\subsubsection{Evaluation Metrics}
+
+Page-level performance was evaluated using:
+
+\begin{itemize}
+    \item Character Error Rate (CER)
+    \item Word Error Rate (WER)
+\end{itemize}
+
+\textbf{Results.}  
+Baseline page-level OCR results are reported in Section~\ref{sec:baseline_results}.
+
+% ------------------------------------------------
+\subsection{Baseline Results: Qwen3-VL-32B}
+\label{sec:baseline_results}
+
+To establish a reference benchmark for page-level transcription on the proposed dataset, we evaluated Qwen3-VL-32B on a held-out validation split drawn from all 20 manuscripts. For each manuscript, performance is reported using the Character Error Rate (CER).
+
+Table~\ref{tab:baseline_results} reports, for each manuscript, the number of validation pages used for evaluation and the corresponding normalized clamped CER. The model achieves its best performance on MS\_09 (9.86\% CER), a Ruq\textsuperscript{'}ah manuscript, and its weakest performance on MS\_06 (61.60\% CER), written in the more ornate Muhaqqaq script, reflecting the added recognition difficulty posed by monumental calligraphic styles and the larger reliance on visual context cues. Across the full validation set of 220 pages.
+
+\begin{table}[h!]
+\centering
+\caption{Baseline page-level OCR results for Qwen3-VL-32B on the validation split.}
+\label{tab:baseline_results}
+\begin{tabular}{lcc}
+\hline
+\textbf{Manuscript} & \textbf{Validation Pages} & \textbf{CER (\%)} \\
+\hline
+MS\_01 & 40  & 21.21 \\
+MS\_02 & 3   & 43.03 \\
+MS\_03 & 1   & 54.70 \\
+MS\_04 & 2   & 39.76 \\
+MS\_05 & 13  & 47.79 \\
+MS\_06 & 4   & 61.60 \\
+MS\_07 & 3   & 36.47 \\
+MS\_08 & 4   & 25.39 \\
+MS\_09 & 17  & 9.86  \\
+MS\_10 & 3   & 47.00 \\
+MS\_11 & 5   & 39.41 \\
+MS\_12 & 15  & 17.93 \\
+MS\_13 & 2   & 61.22 \\
+MS\_14 & 4   & 49.03 \\
+MS\_15 & 21  & 52.04 \\
+MS\_16 & 17  & 55.06 \\
+MS\_17 & 3   & 24.44 \\
+MS\_18 & 2   & 23.61 \\
+MS\_19 & 27  & 12.44 \\
+MS\_20 & 34  & 52.24 \\
+\hline
+\textbf{Overall} & \textbf{220} & \textbf{41.21} \\
+\hline
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------
+\section{Data Availability}
+
+The dataset introduced in this study is publicly available at [dataset URL]. It includes raw manuscript page images, fine-tuned segmentation outputs, and manually refined annotations used for training and evaluation.
+
+All annotation files are provided in a standard machine-readable format compatible with common OCR and layout analysis frameworks. The dataset is released under the [license name] license for research use.
+
+\section{Code Availability}
+
+
+
+\begin{thebibliography}{9}
+\bibitem{najam2024scarce}
+  R. Najam and S. Faizullah,
+  “A scarce dataset for ancient Arabic handwritten text recognition,”
+  \textit{Data in Brief}, vol.~56, p. 110813, 2024.
+% … more \bibitem entries …
+\bibitem{saeed2024muharaf}
+Saeed, Mehreen, Chan, Adrian, Mijar, Anupam, Habchi, Gerges, Younes, Carlos, Wong, Chau-Wai, Khater, Akram, \textit{et al.},
+``Muharaf: Manuscripts of handwritten Arabic dataset for cursive text recognition,''
+\textit{Advances in Neural Information Processing Systems}, 
+vol.~37, pp.~58525--58538, 2024.
+
+\bibitem{clausner2018rasm}
+Clausner, Christian, Pletschacher, Stefan, Antonacopoulos, Apostolos, and Habash, Nizar,
+``ICFHR 2018 competition on recognition of historical Arabic scientific manuscripts–RASM2018,''
+\textit{2018 16th International Conference on Frontiers in Handwriting Recognition (ICFHR)}, 
+pp.~471--476, IEEE, 2018.
+
+\bibitem{vidalgorene2021rasam}
+Vidal-Gorène, Chahan, Lucas, Noëmie, Salah, Clément, Decours-Perez, Aliénor, and Dupin, Boris,  
+``RASAM: A dataset for the recognition and analysis of scripts in Arabic Maghrebi,''  
+\textit{Document Analysis and Recognition – ICDAR 2021 Workshops},  
+in E.~H.~Barney Smith and U.~Pal (eds.), pp.~265--281,  
+Springer International Publishing, Cham, 2021.  
+ISBN 978-3-030-86198-8.
+
+\bibitem{mahmoud2012khatt}
+S.~A. Mahmoud, I.~Ahmad, M.~Alshayeb, W.~G. Al-Khatib, M.~T. Parvez, G.~A. Fink, V.~Märgner, and H.~El~Abed,
+``Khatt: Arabic offline handwritten text database,''
+in \textit{Proc. Int. Conf. Frontiers in Handwriting Recognition (ICFHR)}, 
+2012, pp.~449--454.
+
+
+\bibitem{pechwitz2002ifnenit}
+M.~Pechwitz, S.~S.~Maddouri, V.~M\"{a}rgner, N.~Ellouze, and H.~Amiri,
+``IFN/ENIT---database of handwritten Arabic words,''
+in \emph{Proc. CIFED}, 2002, pp.~127--136.
+
+\bibitem{al2012ahtidmw}
+M.~Al-Hajj Mohamad, L.~Likforman-Sulem, and C.~Mokbel,
+``AHTID/MW: A new database for Arabic handwritten text recognition and writer identification,''
+in \emph{Proc. Int. Workshop on Document Analysis Systems (DAS)}, 2012, pp.~299--303.
+
+
+\bibitem{hakem2022arabic}
+H.~Hakem,
+\newblock ``Arabic: a language worth a worldwide language,''
+\newblock \emph{الممارسات اللّغويّة}, vol.~13, no.~2, pp.~380--394, 2022.
+
+\bibitem{faizullah2023survey}
+S.~Faizullah, M.~S.~Ayub, S.~Hussain, and M.~A.~Khan,
+\newblock ``A survey of OCR in Arabic language: applications, techniques, and challenges,''
+\newblock \emph{Applied Sciences}, vol.~13, no.~7, p.~4584, 2023.
+
+\bibitem{alalawi2023cnn}
+Y.~Alalawi, D.~M.~Chandler, and N.~R.~Caluya,
+\newblock ``A CNN-based Arabic diacritic symbol recognition system using domain adaptation,''
+\newblock in \emph{Proc. 8th Int. Conf. on Sustainable Information Engineering and Technology},
+ACM, New York, NY, USA, 2023, pp.~23--32, doi:10.1145/3626641.3627212.
+
+\bibitem{mars2023degan}
+A.~Mars, K.~Dabbabi, S.~Zrigui, and M.~Zrigui,
+\newblock ``Combination of DE-GAN with CNN-LSTM for Arabic OCR on images with colorful backgrounds,''
+\newblock in N.~T.~Nguyen \emph{et al.} (Eds.), \emph{Advances in Computational Collective Intelligence},
+Springer Nature Switzerland, Cham, 2023, pp.~585--596,
+doi:10.1007/978-3-031-41774-0\_46.
+
+\bibitem{mortadi2023alnasikh}
+A.~Mortadi, A.~Mohamed, A.~Talima, A.~Alkhattip, A.~Ibrahim, A.~Osman, and Y.~Hifny,
+\newblock ``ALNASIKH: An Arabic OCR system based on transformers,''
+\newblock in \emph{Proc. Int. Mobile, Intelligent, and Ubiquitous Computing Conf. (MIUCC)},
+2023, pp.~74--81, doi:10.1109/MIUCC58832.2023.10278370.
+
+\bibitem{chan2024hatformer}
+Chan, A., Mijar, A., Saeed, M., Wong, C.-W. \& Khater, A.
+Hatformer: Historic handwritten Arabic text recognition with transformers.
+\emph{arXiv preprint} arXiv:2410.02179 (2024).
+
+\bibitem{bai2025qwen}
+Bai, S., Chen, K., Liu, X., Wang, J., Ge, W., Song, S., Dang, K., Wang, P., Wang, S., Tang, J. \& Zhong, H.
+Qwen2.5-VL technical report.
+\emph{arXiv preprint} arXiv:2502.13923 (2025).
+
+\bibitem{kraken2019software}
+Kiessling, B.
+Kraken: A universal text recognizer for the humanities. GitHub repository (2019). \\
+\url{https://github.com/mittagessen/kraken}.
+
+\bibitem{kiessling2024ocr}
+Kiessling, B., Kurin, G., Miller, M. T. \& Smail, K.
+Advances and limitations in open source Arabic-script OCR: A case study.
+\emph{arXiv preprint} arXiv:2402.10943 (2024).
+
+
+\bibitem{labelstudio}
+HumanSignal.
+Label Studio: Data labeling and annotation tool.
+GitHub repository (2024).
+Available at \url{https://github.com/HumanSignal/label-studio}.
+
+\bibitem{eltay2020exploring}
+M.~Eltay, A.~Zidouri, and I.~Ahmad,
+``Exploring deep learning approaches to recognize handwritten Arabic texts,''
+\emph{IEEE Access}, vol.~8, pp.~89791--89805, 2020.
+
+\bibitem{shi2016crnn}
+B.~Shi, X.~Bai, and C.~Yao,
+``An end-to-end trainable neural network for image-based sequence recognition and its application to scene text recognition,''
+\emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}, vol.~39, no.~11, pp.~2298--2304, 2017.
+
+
+\end{thebibliography}
+
+\appendix
+\section{Manuscript Descriptions}
+\label{app:manuscripts}
+
+This appendix provides brief descriptions of the manuscript sources included in the dataset. 
+Dates correspond to the estimated period of authorship, which is used as a proxy for the manuscript era.
+
+
+
+
+
+\subsection{MS1: Lifting the Veil from the Book of the Meteor [Raf\textsuperscript{'} al-Niqab \textsuperscript{'}an Kitab al-Shihab] (1622 CE)}
+A detailed commentary on the famous Hadith collection Kitab al-Shihab by Al-Quda\textsuperscript{'}i. It aims to clarify linguistic nuances, explain meanings, and verify the narration chains (asanid) of approximately 1,200 prophetic traditions. The text focuses on the moral etiquette and wisdom inherent in prophetic speech.
+A representative line-level sample is provided in Figure.\,~\ref{subfig:ms01}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_01_sample.png} \caption{Representative text snippet from Book 1.} 
+% \label{fig:book01_snippet} 
+% \end{figure}
+
+\subsection{MS2: A Collection of Treatises by Sheikh Jalal al-Din al-Suyuti[Majmu' Rasa'il lil-Shaykh Jalal al-Din al-Suyuti] (1505 CE)}
+A composite manuscript containing multiple short treatises by al-Suyuti, spanning Qur\textsuperscript{'}anic interpretation, Hadith commentary, jurisprudential discussions, ethical exhortations, and linguistic and rhetorical reflections. The work reflects a scholastic compilation format commonly used for instructional and reference purposes.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms02}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_02_sample.png} \caption{Representative text snippet from Book 2.} 
+% \label{fig:book02_snippet} 
+% \end{figure}
+
+\subsection{MS3:Knowledge of Similar and Dissimilar Names [Al-Mu\textsuperscript{'}talif wa al-Mukhtalif] (1177 CE)}
+A technical work on Hadith sciences attributed to Ibn al-Salah, focusing on names that are written similarly but pronounced differently (Al-Mu\textsuperscript{'}talif wa al-Mukhtalif). It serves as a vital reference for preventing errors in identifying narrators of prophetic traditions.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms03}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_03_sample.png} \caption{Representative text snippet from Book 3.} 
+% \label{fig:book03_snippet} 
+% \end{figure}
+
+\subsection{MS4: Volume II: Technical Manual on Soap Production (- CE)}
+A practical technical manual describing chemical compositions and industrial processes for manufacturing various types of soap. It includes detailed tables for measuring chemical concentrations and instructions for using specialized equipment like boilers and stamps, referencing the "Marseille method".A representative line-level sample is provided in Figure.\,~\ref{subfig:ms04}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_04_sample.png} \caption{Representative text snippet from Book 4.} 
+% \label{fig:book04_snippet} 
+% \end{figure}
+
+\subsection{MS5:A Book on Well-Known (Widely Circulated) Hadiths [Kitab fil-Ahadith al-Mushtahira lil-Junayni] (1630 CE)}
+A Hadith-focused manuscript compiling widely circulated prophetic traditions, accompanied by chains of transmission, variant readings, and brief legal or ethical commentary. The text emphasizes verification, moral instruction, and practical religious guidance, consistent with pedagogical Hadith collections.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms05}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_05_sample.png} \caption{Representative text snippet from Book 5.} 
+% \label{fig:book05_snippet} 
+% \end{figure}
+
+\subsection{MS6: The Eminent Figures [Al-A\textsuperscript{'}lam] (1505 CE)}
+is a religious and literary manuscript attributed to Jalal al-Din al-Suyuti[. The work presents selected narrations and moral-religious accounts, alongside critical discussion of their chains of transmission. It reflects a strong focus on hadith scholarship, particularly the distinction between authentic and weak reports, and demonstrates al-Suyuti\textsuperscript{'}s encyclopedic approach to Islamic sciences.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms06}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_06_sample.png} \caption{Representative text snippet from Book 6.} 
+% \label{fig:book06_snippet} 
+% \end{figure}
+
+\subsection{MS7: The Noble birth of the Prophet[Al-Mawlid al-Sharif] (1566 CE)}
+This document is a composite manuscript comprising multiple hadith, historical, and devotional works addressing the Prophetic biography and the Mawlid of the Prophet (peace be upon him), the virtues of the Prophet’s household—particularly Lady Fatimah—and critical studies of transmitted reports, including corrective assessments of Companions’ narrations. The text consistently attributes material to canonical sources and reflects an encyclopedic scholarly method that integrates narrative exposition, source citation, and isnad-based analysis, characteristic of pedagogical manuscript compilations in the Islamic tradition.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms07}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_07_sample.png} \caption{Representative text snippet from Book 7.} 
+% \label{fig:book07_snippet} 
+% \end{figure}
+
+
+\subsection{MS8:The Fine Points of Amorous Playfulness Shaqā\textsuperscript{'}iq al-Utrunj fī Daqā\textsuperscript{'}iq al-Ghunj (1505 CE)}
+A linguistic and jurisprudential study by Al-Suyuti exploring the concept of "ghunj" within the context of marriage. Provides linguistic definitions, relevant poetic citations, and legal rulings based on Islamic traditions.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms08}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_08_sample.png} \caption{Representative text snippet from Book 8.} 
+% \label{fig:book08_snippet} 
+% \end{figure}
+
+
+\subsection{MS9: The Book of the Creator's Greatness[Kitab 'Azamat al-Khaliq] (979 CE)}
+Attributed to al-Shaykh al-Asbahani (Ibn Hayyan), this work explores the majesty of the Creator and the wonders of the universe. It describes the creation of angels, the heavens, the earth, and mythological or cosmic entities as found in traditional Islamic cosmography.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms09}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_09_sample.png} \caption{Representative text snippet from Book 9.} 
+% \label{fig:book09_snippet} 
+% \end{figure}
+
+\subsection{MS10:Collected Treatises of Muhammad al-'Azzi [Majmu' Rasa'il min Kutub al-'Abd al-Faqir Muhammad al-'Azzi] (1606 CE)}
+A massive compilation of over 50 treatises copied by Shams al-Din al-Midayni. It includes diverse subjects such as jurisprudence (Wudu, Prayer), Arabic grammar, Hadith, and natural history (names of lions and wolves).A representative line-level sample is provided in Figure.\,~\ref{subfig:ms10}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_10_sample.png} \caption{Representative text snippet from Book 10.} 
+% \label{fig:book10_snippet} 
+% \end{figure}
+
+
+\subsection{MS11:The Excursion of the Contemplator and Guide for the Married[Nuzhat al-Muta\textsuperscript{'}ammil wa Murshid al-Muta\textsuperscript{'}hil] (1505 CE)}
+A social and educational treatise by Jalal al-Din al-Suyuti focusing on the ethics of marriage, family life, and child-rearing. It provides guidelines on selecting a spouse, the rights of family members, and the spiritual importance of maintaining a righteous household based on Prophetic traditions.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms11}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_11_sample.png} \caption{Representative text snippet from Book 11.} 
+% \label{fig:book11_snippet} 
+% \end{figure}
+
+
+\subsection{MS12:History of Damascus and its Ancient Founders[Tarikh Madinat Dimashq] (1176 CE)}
+A historical manuscript containing selections related to the history and virtues of Damascus. It focuses on the city's construction, its sacred sites, and the notable figures who lived there, serving as a specialized topographical and biographical reference for the region.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms12}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_12_sample.png} \caption{Representative text snippet from Book 12.} 
+% \label{fig:book12_snippet} 
+% \end{figure}
+
+
+\subsection{MS13:Formulating the Response on the Issue of Striking Animals[Tahdid al-Jawab 'an Mas'alat Darb al-Dawab] (1497 CE)}
+A legal and ethical inquiry into the treatment of animals in Islamic law. The author examines the prohibitions against striking animals, overloading them, or treating them with cruelty, citing specific Hadiths that emphasize mercy and the legal accountability of those who mistreat livestock.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms13}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_13_sample.png} \caption{Representative text snippet from Book 13.} 
+% \label{fig:book13_snippet} 
+% \end{figure}
+
+
+\subsection{MS14: A Juristic Concession on Singing and Musical Entertainment[Al-Rukhsa fil-Ghina' wa al-Tarab bi-Shartihi] (1348 CE)}
+An analytical work by Al-Dhahabi (abridged from Al-Adfuwi) on the leg mal rulings on music, singing, and spiritual audition (Sama\textsuperscript{'}). Exploreso/ the diverse opinions of Shafi'i jurists, debating the conditions under which vocal performance is permitted or prohibited in a religious context.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms14}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_14_sample.png} \caption{Representative text snippet from Book 14.} 
+% \label{fig:book14_snippet} 
+% \end{figure}
+
+\subsection{MS15:Abridgment of Imam al-Bayhaqi’s Creed[Mukhtasar 'Aqidat al-Bayhaqi] (1565 CE)}
+An abridgment by Al-Sha'rani of Al-Bayhaqi’s comprehensive work on Islamic creed ('Aqida). It outlines the fundamental tenets of faith, including the attributes of God and the principles of the Sunni tradition, accompanied by medical and dietary advice rooted in traditional folk medicine.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms15}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_15_sample.png} \caption{Representative text snippet from Book 15.} 
+% \label{fig:book15_snippet} 
+% \end{figure}
+
+\subsection{MS16:Aid of the Seeker: The Forty Hadiths['Awn al-Musta'in fil-Ahadith al-Arba'in] (- CE)}
+A collection of forty selected Prophetic traditions covering essential aspects of faith and practice, such as sincere intention, the merits of prayer and purification, and social ethics like honoring neighbors and parents. It serves as a concise manual for spiritual and moral development.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms16}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_16_sample.png} \caption{Representative text snippet from Book 16.} 
+% \label{fig:book16_snippet} 
+% \end{figure}
+
+\subsection{MS17:The Intimacy of Monotheism and Excursion of the Seeker[Uns al-Tawhid wa Nuzhat al-Murid] (1198 CE)}
+A Sufi treatise by Abu Madyan al-Ghawth that explores the internal dimensions of monotheism (Tawhid). It emphasizes the necessity of asceticism, trust in God, and spiritual insight (Basira) for the seeker on the path toward divine proximity.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms17}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_17_sample.png} \caption{Representative text snippet from Book 17.} 
+% \label{fig:book17_snippet} 
+% \end{figure}
+
+\subsection{MS18:Clarifying the Intent: The Meaning of the Unity of Being[Idah al-Maqsud fi Ma'na Wahdat al-Wujud] (1143 CE)}
+A philosophical and mystical defense by Abd al-Ghani al-Nabulsi regarding the concept of "Unity of Being" (Wahdat al-Wujud). The author distinguishes between the authentic mystical realization of God’s oneness and the misinterpretations often attributed to the concept by critics or heretics.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms18}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_18_sample.png} \caption{Representative text snippet from Book 18.} 
+% \label{fig:book18_snippet} 
+% \end{figure}
+
+\subsection{MS19:The Secret of the Bezels[Sirr al-Fusus] (- CE)}
+A specialized commentary or "decoding" of Ibn 'Arabi's Fusus al-Hikam. The text deals with complex metaphysical themes, including the nature of creation, the symbolism of prophets, and the relationship between the Creator and the created through the lens of esoteric knowledge.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms19}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_19_sample.png} \caption{Representative text snippet from Book 19.} 
+% \label{fig:book19_snippet} 
+% \end{figure}
+
+\subsection{MS20:Commentary on the Gift of Kings[Sharh Tuhfat al-Muluk] (1450 CE)}
+An extensive legal commentary by Ibn al-Malak on the Hanafi jurisprudence manual Tuhfat al-Muluk. It covers the primary pillars of Islamic law, including ritual purity, prayer, zakat, and social transactions, serving as a comprehensive reference for Hanafi legal practice.A representative line-level sample is provided in Figure.\,~\ref{subfig:ms20}
+
+% \begin{figure}[h] \centering \includegraphics[width=0.5\linewidth]{MANUSCRIPT_20_sample.png} \caption{Representative text snippet from Book 20.} 
+% \label{fig:book20_snippet} 
+% \end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{figure}[htbp]
+  \centering
+  
+  % --- Row 1 ---
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_01_sample.png}
+    \caption{MS-01}
+    \label{subfig:ms01}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_02_sample.png}
+    \caption{MS-02}
+    \label{subfig:ms02}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_03_sample.png}
+    \caption{MS-03}
+    \label{subfig:ms03}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_04_sample.png}
+    \caption{MS-04}
+    \label{subfig:ms04}
+  \end{subfigure}
+
+  \vspace{0.8em} % Vertical space between rows
+
+  % --- Row 2 ---
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_05_sample.png}
+    \caption{MS-05}
+    \label{subfig:ms05}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_06_sample.png}
+    \caption{MS-06}
+    \label{subfig:ms06}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_07_sample.png}
+    \caption{MS-07}
+    \label{subfig:ms07}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_08_sample.png}
+    \caption{MS-08}
+    \label{subfig:ms08}
+  \end{subfigure}
+
+  \vspace{0.8em}
+
+  % --- Row 3 ---
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_09_sample.png}
+    \caption{MS-09}
+    \label{subfig:ms09}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_10_sample.png}
+    \caption{MS-10}
+    \label{subfig:ms10}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_11_sample.png}
+    \caption{MS-11}
+    \label{subfig:ms11}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_12_sample.png}
+    \caption{MS-12}
+    \label{subfig:ms12}
+  \end{subfigure}
+
+  \vspace{0.8em}
+
+  % --- Row 4 ---
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_13_sample.png}
+    \caption{MS-13}
+    \label{subfig:ms13}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_14_sample.png}
+    \caption{MS-14}
+    \label{subfig:ms14}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_15_sample.png}
+    \caption{MS-15}
+    \label{subfig:ms15}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_16_sample.png}
+    \caption{MS-16}
+    \label{subfig:ms16}
+  \end{subfigure}
+
+  \vspace{0.8em}
+
+  % --- Row 5 ---
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_17_sample.png}
+    \caption{MS-17}
+    \label{subfig:ms17}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_18_sample.png}
+    \caption{MS-18}
+    \label{subfig:ms18}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_19_sample.png}
+    \caption{MS-19}
+    \label{subfig:ms19}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\textwidth, height=1.5cm]{MANUSCRIPT_20_sample.png}
+    \caption{MS-20}
+    \label{subfig:ms20}
+  \end{subfigure}
+
+  \caption{Manuscript Gallery (ID and sample snippet)}
+  \label{fig:gallery}
+\end{figure}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\section*{Author Contributions}
+Briefly describe the role of each author in the project (e.g., data collection, annotation, analysis, and writing).
+
+\section*{Competing Interests}
+Declare any potential conflicts of interest, or state “The authors declare no competing interests.”
+
+\section*{Acknowledgements (optional)}
+Acknowledge individuals, organizations, or grants that supported the work but are not listed as authors.
+
+\section*{Funding}
+List funding sources, grants, or institutions that financially supported research.
+
+\section*{Ethics Statement}
+If applicable, describe the ethical considerations, approvals, and consent procedures related to the dataset.
+
+\end{document}
